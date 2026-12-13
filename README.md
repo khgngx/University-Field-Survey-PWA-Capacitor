@@ -1,139 +1,232 @@
-# University-Field-Survey-PWA-Capacitor
+<a id="readme-top"></a>
 
-VKU Field Survey — an offline-first PWA for collecting facility surveys (classrooms, projectors, AC,
-electrical…) in basements and remote buildings with no Wi-Fi/4G, packaged as an Android APK with
-Capacitor. Mini-Project 1.1, Cross-platform Programming.
+[![Contributors][contributors-shield]][contributors-url]
+[![Forks][forks-shield]][forks-url]
+[![Stargazers][stars-shield]][stars-url]
+[![Issues][issues-shield]][issues-url]
 
-**Stack:** React + Vite · Tailwind CSS · Dexie (IndexedDB) · Workbox (`injectManifest`) · Capacitor 8
-(Camera, Network, Geolocation, Local Notifications, Barcode Scanner) · Vercel Serverless + Supabase.
+<br />
+<div align="center">
+  <a href="https://github.com/khgngx/University-Field-Survey-PWA-Capacitor">
+    <img src="public/icons/icon-192.png" alt="Logo" width="80" height="80">
+  </a>
 
-## How it works
+  <h3 align="center">VKU Field Survey (PWA + Capacitor)</h3>
 
-- **IndexedDB is the source of truth.** The UI only reads/writes locally; the server is just a sync target.
-- **Drafts autosave** (500 ms debounce) and survive refreshes. Submitting queues the survey as
-  `PENDING_SYNC` with a UUID and timestamp.
-- **Sync engine** (`src/sync/queue.js`) sends surveys strictly one at a time, oldest first, with
-  exponential backoff (`min(2^n × 5 s, 5 min)`, max 5 retries). Triggers: Capacitor `Network` listener,
-  `window.online`, Service Worker Background Sync (Chromium only), a 30 s poll, and manual buttons.
-  A Web Lock keeps the main thread and the Service Worker from syncing at the same time.
-- **Idempotent server:** `POST /api/surveys` upserts by UUID, so retries and duplicate sends are safe.
-- **Extras:** room QR codes (`building|floor|room`, e.g. `A|3|A305`) — scan with the camera, upload a saved
-  QR image, or create new ones on the **Tạo QR** page; 24 h duplicate detection with survey versions,
-  offline dashboard (Chart.js), local "synced N surveys" notification, GPS stamp.
+  <p align="center">
+    An offline-first Progressive Web App & Android APK for collecting campus facility surveys in basements and remote buildings without Wi-Fi or 4G.
+    <br />
+    <a href="https://github.com/khgngx/University-Field-Survey-PWA-Capacitor"><strong>Explore the docs »</strong></a>
+    <br />
+    <br />
+    <a href="https://github.com/khgngx/University-Field-Survey-PWA-Capacitor/tree/main/docs/screenshots">View Screenshots</a>
+    &middot;
+    <a href="https://github.com/khgngx/University-Field-Survey-PWA-Capacitor/issues/new?labels=bug">Report Bug</a>
+    &middot;
+    <a href="https://github.com/khgngx/University-Field-Survey-PWA-Capacitor/issues/new?labels=enhancement">Request Feature</a>
+  </p>
+</div>
 
-## Room QR codes
+<details>
+  <summary>Table of Contents</summary>
+  <ol>
+    <li>
+      <a href="#about-the-project">About The Project</a>
+      <ul>
+        <li><a href="#built-with">Built With</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#getting-started">Getting Started</a>
+      <ul>
+        <li><a href="#prerequisites">Prerequisites</a></li>
+        <li><a href="#installation">Installation</a></li>
+      </ul>
+    </li>
+    <li><a href="#usage">Usage</a></li>
+    <li><a href="#deploy">Deploy</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#contributing">Contributing</a></li>
+    <li><a href="#license">License</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#acknowledgments">Acknowledgments</a></li>
+  </ol>
+</details>
 
-A QR is plain text: `building|floor|room` (three non-empty parts, each up to 50 characters, no `|` inside;
-spaces around the separator are ignored). Using the same printed code everywhere keeps room names identical,
-which matters because duplicate detection compares the three values exactly (`A305` ≠ `a305`).
+## About The Project
 
-- **Create:** open **Tạo QR**, enter building / floor / room, then download the PNG (it includes a readable
-  caption for printing) or use **Chia sẻ** where the browser supports sharing files.
-- **Use:** in survey step 1, press **Quét QR phòng** (camera) or **Tải ảnh QR lên** (a saved image or screenshot).
-  Both work offline, and a code that is not a room QR is rejected with a message.
-- On the Android APK the web download link may not save files (WebView limitation, not yet handled);
-  show the QR on screen, take a screenshot, or use Chia sẻ if available.
+[![Survey Wizard Screenshot][product-screenshot]](docs/screenshots/01-wizard-location.jpg)
 
-## Requirements
+**VKU Field Survey** (Mini-Project 1.1, Cross-platform Programming) is an offline-first PWA packaged as an Android APK with Capacitor 8. It enables field surveyors to inspect classrooms, projectors, AC, and electrical systems even with zero connectivity, then automatically syncs when back online.
+
+### How It Works
+
+* **IndexedDB is the source of truth:** The UI only reads/writes locally via Dexie; the server is strictly a sync target.
+* **Drafts autosave:** 500 ms debounce survives page refreshes. Submitting queues the survey as `PENDING_SYNC` with a UUID and timestamp.
+* **Sync engine (`src/sync/queue.js`):** Sends surveys strictly one at a time, oldest first, with exponential backoff (`min(2^n × 5 s, 5 min)`, max 5 retries). Triggers include Capacitor `Network` listener, `window.online`, Service Worker Background Sync (Chromium), a 30 s poll, and manual triggers. A Web Lock prevents race conditions between the main thread and Service Worker.
+* **Idempotent server:** `POST /api/surveys` upserts by UUID, making retries and duplicate sends safe.
+* **Room QR codes & Extras:** Scan or upload room QR codes (`building|floor|room`, e.g. `A|3|A305`) or generate printable QR PNGs on **Tạo QR**, 24 h duplicate detection with survey versions, offline Chart.js dashboard, local "synced N surveys" notifications, and GPS stamping.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+### Built With
+
+* [![React][React-shield]][React-url]
+* [![Vite][Vite-shield]][Vite-url]
+* [![Tailwind CSS][Tailwind-shield]][Tailwind-url]
+* [![Capacitor][Capacitor-shield]][Capacitor-url]
+* [![Supabase][Supabase-shield]][Supabase-url]
+* [![Vercel][Vercel-shield]][Vercel-url]
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Getting Started
+
+### Prerequisites
 
 | Tool | Version | Needed for |
 |---|---|---|
-| Node.js | 22+ (developed on 24) | everything |
+| Node.js | 22+ (developed on 24) | Everything |
 | JDK | **21** (not 25 — Gradle 8.14 / AGP 8.13 reject it) | Android build |
 | Android SDK | platform 36, build-tools 36.0.0, platform-tools | Android build |
 
-`scripts/build-apk.sh` picks JDK 21 automatically (`brew install openjdk@21`) and reads the SDK from
-`$ANDROID_HOME` (default `~/Library/Android/sdk`).
+> `scripts/build-apk.sh` picks JDK 21 automatically (`brew install openjdk@21`) and reads the SDK from `$ANDROID_HOME` (default `~/Library/Android/sdk`).
 
-## Getting started
+### Installation
 
-```bash
-npm install
-cp .env.example .env   # see comments inside
-npm run dev            # dev server (service worker registered; use `preview` to test offline reloads)
-```
+1. Clone the repository
+   ```sh
+   git clone https://github.com/khgngx/University-Field-Survey-PWA-Capacitor.git
+   cd University-Field-Survey-PWA-Capacitor
+   ```
+2. Install packages and configure environment
+   ```sh
+   npm install
+   cp .env.example .env   # see comments inside
+   ```
+3. Run the dev server
+   ```sh
+   npm run dev            # service worker registered; use `npm run preview` to test offline reloads
+   ```
+
+#### Available Scripts
 
 | Script | Purpose |
 |---|---|
-| `npm run dev` | Dev server |
+| `npm run dev` | Start Vite dev server |
 | `npm run build` | Production build into `dist/` |
-| `npm run preview` | Serve the production build — use this to test offline |
-| `npm test` | Unit tests (Vitest + fake-indexeddb) for the client and the API |
-| `npm run lint` | Lint (oxlint) |
-| `npm run build:apk` | Web build → `cap sync` → `gradlew assembleDebug` → `android/app/build/outputs/apk/debug/app-debug.apk` |
+| `npm run preview` | Serve production build (use this to test offline reloads) |
+| `npm test` | Run Vitest + `fake-indexeddb` unit tests (client & API) |
+| `npm run lint` | Lint with `oxlint` |
+| `npm run build:apk` | Web build → `cap sync` → `gradlew assembleDebug` → `app-debug.apk` |
 
-### Local demo (no Supabase needed)
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Usage
+
+### Local Demo (No Supabase Needed)
 
 Run the app and a local stand-in API in two terminals:
 
-```bash
+```sh
 npm run dev:api   # http://localhost:3001 — real handler, in-memory storage
-npm run dev       # http://localhost:5173 — /api is proxied to the stand-in
+npm run dev       # http://localhost:5173 — /api proxied to the stand-in
 ```
 
-Open http://localhost:5173, fill a survey, then check what the "server" received at
-http://localhost:3001/__dev/surveys. To see the offline queue, go offline, submit a few surveys (they
-stay `PENDING_SYNC` on the *Hàng đợi* page), then go back online and watch them sync one by one.
+Open `http://localhost:5173`, fill a survey, and inspect received data at `http://localhost:3001/__dev/surveys`. To test offline queueing, enable Airplane Mode or DevTools → **Application → Service Workers → Offline**, submit surveys, then reconnect to watch them drain one by one.
 
-> **Going offline for real:** use Airplane Mode, or DevTools → **Application → Service Workers → Offline**.
-> DevTools → Network → Offline only blocks the *page*; the Service Worker's Background Sync (Chromium)
-> can still upload, so the queue would drain even though the page looks offline.
+In dev mode, the browser console also exposes `await seedSurveys(100)`, `await requeueSurveys()`, and `await resetSurveys()`.
 
-`npm run build && npm run preview` (http://localhost:4173) is proxied the same way and is the place to test
-the installed-PWA behaviour: the dev server does not precache the app shell, so reloading while offline only
-works on the build. Stopping `dev:api` simulates a server failure (`FAILED` + backoff, retried automatically).
-The stand-in loses its data on restart; to talk to the real API instead, set `VITE_API_URL` and add your dev
-origin to `ALLOWED_ORIGINS` on the server. Alternatively put `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` in
-`.env`: `dev:api` then writes to the real database instead of memory.
+### Room QR Codes
 
-In dev the browser console has `await seedSurveys(100)` (queue sample surveys), `await requeueSurveys()`
-(send already-synced surveys again, e.g. after switching to the real database) and `await resetSurveys()`
-(wipe local surveys).
+A room QR is plain text `building|floor|room` (3 non-empty parts, max 50 chars each, no `|` inside). Duplicate detection compares values exact-case (`A305` ≠ `a305`).
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Deploy
 
-### Vercel (primary: frontend + `/api`)
+* **Vercel (Frontend + `/api`):** Import the repo (Vite), set `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, optional `ALLOWED_ORIGINS`, and `SUPABASE_BUCKET` (never prefix with `VITE_`). Run `supabase/schema.sql` once in Supabase SQL Editor.
+* **GitHub Pages (Frontend only):** Set **Settings → Pages → Source: GitHub Actions** and add Actions variable `VITE_API_URL=https://<your-app>.vercel.app/api`.
+* **Android APK:**
+  ```sh
+  VITE_API_URL=https://<your-app>.vercel.app/api npm run build:apk
+  ```
 
-1. Import the GitHub repo; framework Vite, build `npm run build`, output `dist` (auto-detected).
-2. Environment variables: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, optional `ALLOWED_ORIGINS`
-   (e.g. `https://khgngx.github.io`) and `SUPABASE_BUCKET`. **Never** prefix these with `VITE_`.
-3. Create the schema once: run `supabase/schema.sql` in the Supabase SQL editor (table, RLS, private bucket).
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-### GitHub Pages (secondary: frontend only)
+## Roadmap
 
-1. Repo **Settings → Pages → Source: GitHub Actions**.
-2. **Settings → Secrets and variables → Actions → Variables**: add `VITE_API_URL` =
-   `https://<your-app>.vercel.app/api`.
-3. Add `https://khgngx.github.io` to `ALLOWED_ORIGINS` on Vercel (the Pages site calls the Vercel API cross-origin).
-4. Push to `main`; `.github/workflows/deploy-gh-pages.yml` lints, tests, builds with
-   `GITHUB_PAGES=true` (served under `/University-Field-Survey-PWA-Capacitor/`) and publishes. Without step 2's
-   `VITE_API_URL` variable the workflow still runs as CI but skips the deploy job.
+- [x] Offline-first IndexedDB storage & autosaving drafts
+- [x] Sequential sync queue with exponential backoff & Web Lock
+- [x] Room QR generator & camera/image scanner
+- [x] Offline Chart.js analytics dashboard
+- [x] Capacitor 8 Android APK packaging
+- [ ] Add Supabase Auth or per-user token for production API protection
 
-### Android APK
+See the [open issues](https://github.com/khgngx/University-Field-Survey-PWA-Capacitor/issues) for a full list of proposed features and known issues.
 
-```bash
-VITE_API_URL=https://<your-app>.vercel.app/api npm run build:apk
-```
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-`VITE_API_URL` must be an absolute URL for the APK: inside the WebView a relative `/api` would resolve to
-`https://localhost/api`. The API already allows the `https://localhost` origin. Open the project in
-Android Studio with `npx cap open android` if you prefer a GUI.
+## Contributing
 
-## Differences from the original plan
+Contributions are welcome!
 
-- **Exhausted retries stay `FAILED`** (with no `nextRetryAt`) instead of returning to `PENDING_SYNC`,
-  because `PENDING_SYNC` is auto-picked by the queue and would loop forever. "Thử lại" resets them.
-- **HTTP 4xx (except 408/429) is permanent:** retrying an invalid payload cannot succeed, so the survey is
-  `FAILED` immediately with the server's message; network errors, 5xx, 408 and 429 are retried.
-- A network-level failure ends a sync run (the rest would fail the same way); an HTTP error does not
-  block the surveys behind it. Surveys are sent one at a time, oldest first *among those that are due*: one
-  waiting out its backoff does not hold up newer ones, so receive order is not strictly FIFO after a failure
-  (the server upserts by UUID, so this is safe).
-- The API has no user authentication (the assignment defines none). Input is fully validated and size-limited,
-  but anyone who knows the URL can post surveys — add Supabase Auth or a per-user token before real use.
+1. Fork the Project
+2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the Branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
 
-## Project layout
+### Top contributors:
 
-See `src/` — `db/` (Dexie + repository), `sync/` (engine, shared with the Service Worker), `services/`
-(the only code that calls Capacitor), `hooks/`, `pages/`, `components/`, `utils/`; `api/` (Vercel function,
-logic in `api/_lib/`); `supabase/schema.sql`; `android/` (generated by Capacitor).
+<a href="https://github.com/khgngx/University-Field-Survey-PWA-Capacitor/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=khgngx/University-Field-Survey-PWA-Capacitor" alt="contrib.rocks image" />
+</a>
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## License
+
+No explicit license file is currently included in this repository. Contact the author for usage permissions.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Contact
+
+Nguyen Van Khang - [@khgngx](https://github.com/khgngx)
+
+Project Link: [https://github.com/khgngx/University-Field-Survey-PWA-Capacitor](https://github.com/khgngx/University-Field-Survey-PWA-Capacitor)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Acknowledgments
+
+* [Dexie.js](https://dexie.org/)
+* [Workbox](https://developer.chrome.com/docs/workbox)
+* [Capacitor](https://capacitorjs.com/)
+* [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+[contributors-shield]: https://img.shields.io/github/contributors/khgngx/University-Field-Survey-PWA-Capacitor.svg?style=for-the-badge
+[contributors-url]: https://github.com/khgngx/University-Field-Survey-PWA-Capacitor/graphs/contributors
+[forks-shield]: https://img.shields.io/github/forks/khgngx/University-Field-Survey-PWA-Capacitor.svg?style=for-the-badge
+[forks-url]: https://github.com/khgngx/University-Field-Survey-PWA-Capacitor/network/members
+[stars-shield]: https://img.shields.io/github/stars/khgngx/University-Field-Survey-PWA-Capacitor.svg?style=for-the-badge
+[stars-url]: https://github.com/khgngx/University-Field-Survey-PWA-Capacitor/stargazers
+[issues-shield]: https://img.shields.io/github/issues/khgngx/University-Field-Survey-PWA-Capacitor.svg?style=for-the-badge
+[issues-url]: https://github.com/khgngx/University-Field-Survey-PWA-Capacitor/issues
+[product-screenshot]: docs/screenshots/01-wizard-location.jpg
+[React-shield]: https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB
+[React-url]: https://reactjs.org/
+[Vite-shield]: https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white
+[Vite-url]: https://vitejs.dev/
+[Tailwind-shield]: https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white
+[Tailwind-url]: https://tailwindcss.com/
+[Capacitor-shield]: https://img.shields.io/badge/Capacitor-119EFF?style=for-the-badge&logo=capacitor&logoColor=white
+[Capacitor-url]: https://capacitorjs.com/
+[Supabase-shield]: https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white
+[Supabase-url]: https://supabase.com/
+[Vercel-shield]: https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white
+[Vercel-url]: https://vercel.com/
