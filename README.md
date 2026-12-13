@@ -68,7 +68,7 @@
 * **Idempotent server:** `POST /api/surveys` upserts by UUID, making retries and duplicate sends safe.
 * **Room QR codes & Extras:** Scan or upload room QR codes (`building|floor|room`, e.g. `A|3|A305`) or generate printable QR PNGs on **Tạo QR**, 24 h duplicate detection with survey versions, offline Chart.js dashboard, local "synced N surveys" notifications, and GPS stamping.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ### Built With
 
@@ -79,7 +79,7 @@
 * [![Supabase][Supabase-shield]][Supabase-url]
 * [![Vercel][Vercel-shield]][Vercel-url]
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## Getting Started
 
@@ -121,7 +121,7 @@
 | `npm run lint` | Lint with `oxlint` |
 | `npm run build:apk` | Web build → `cap sync` → `gradlew assembleDebug` → `app-debug.apk` |
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## Usage
 
@@ -142,7 +142,7 @@ In dev mode, the browser console also exposes `await seedSurveys(100)`, `await r
 
 A room QR is plain text `building|floor|room` (3 non-empty parts, max 50 chars each, no `|` inside). Duplicate detection compares values exact-case (`A305` ≠ `a305`).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## Deploy
 
@@ -153,7 +153,7 @@ A room QR is plain text `building|floor|room` (3 non-empty parts, max 50 chars e
   VITE_API_URL=https://<your-app>.vercel.app/api npm run build:apk
   ```
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## Roadmap
 
@@ -166,7 +166,7 @@ A room QR is plain text `building|floor|room` (3 non-empty parts, max 50 chars e
 
 See the [open issues](https://github.com/khgngx/University-Field-Survey-PWA-Capacitor/issues) for a full list of proposed features and known issues.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## Contributing
 
@@ -179,13 +179,13 @@ Contributions are welcome!
 5. Open a Pull Request
 
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## License
 
 No explicit license file is currently included in this repository. Contact the author for usage permissions.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## Contact
 
@@ -193,7 +193,7 @@ Nguyen Van Khang - [@khgngx](https://github.com/khgngx)
 
 Project Link: [https://github.com/khgngx/University-Field-Survey-PWA-Capacitor](https://github.com/khgngx/University-Field-Survey-PWA-Capacitor)
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## Collaborators
 
@@ -201,7 +201,7 @@ Project Link: [https://github.com/khgngx/University-Field-Survey-PWA-Capacitor](
   <a href="https://github.com/khgngx"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/khgngx-dark.png"><img src=".github/assets/khgngx-light.png" width="140" alt="Khang (@khgngx)"></picture></a>&nbsp;&nbsp;&nbsp;<a href="https://antigravity.google/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/anti-dark.png"><img src=".github/assets/anti-light.png" width="140" alt="Anti (Antigravity)"></picture></a>&nbsp;&nbsp;&nbsp;<a href="https://claude.ai/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/claude-dark.png"><img src=".github/assets/claude-light.png" width="140" alt="Claude (Claude Code)"></picture></a>
 </p>
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## Acknowledgments
 
@@ -210,7 +210,7 @@ Project Link: [https://github.com/khgngx/University-Field-Survey-PWA-Capacitor](
 * [Capacitor](https://capacitorjs.com/)
 * [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 [forks-shield]: https://img.shields.io/github/forks/khgngx/University-Field-Survey-PWA-Capacitor.svg?style=for-the-badge
 [forks-url]: https://github.com/khgngx/University-Field-Survey-PWA-Capacitor/network/members
