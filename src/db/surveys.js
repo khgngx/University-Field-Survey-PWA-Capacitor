@@ -28,7 +28,9 @@ export function validateForSubmit(survey) {
   if (survey.defectNotes != null && (typeof survey.defectNotes !== 'string' || survey.defectNotes.length > MAX_NOTES_LENGTH)) {
     missing.push('defectNotes')
   }
-  if (survey.version != null && (!Number.isInteger(survey.version) || survey.version < 1)) missing.push('version')
+  if (survey.version != null && (!Number.isInteger(survey.version) || survey.version < 1 || survey.version > 1000)) {
+    missing.push('version')
+  }
   return missing
 }
 

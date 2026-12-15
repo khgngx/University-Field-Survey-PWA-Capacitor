@@ -30,7 +30,8 @@ export async function sendSurvey(survey, { fetchImpl = fetch, apiUrl = API_URL, 
   form.append('metadata', JSON.stringify(metadata))
   if (survey.photoBlob) form.append('photo', survey.photoBlob, `${survey.id}.jpg`)
 
-  const response = await fetchImpl(`${apiUrl}/surveys`, {
+  const baseUrl = apiUrl.replace(/\/+$/, '')
+  const response = await fetchImpl(`${baseUrl}/surveys`, {
     method: 'POST',
     body: form,
     signal: AbortSignal.timeout(timeoutMs),
@@ -74,14 +75,15 @@ async function syncOne(survey, send, now) {
     const failedAt = now()
     const retryCount = (survey.retryCount ?? 0) + 1
     const exhausted = !isRetryable(error) || retryCount >= MAX_RETRY
+    const message = error?.message || String(error)
     await db.surveys.update(survey.id, {
       status: STATUS.FAILED,
       retryCount,
-      lastError: error.message,
+      lastError: message,
       nextRetryAt: exhausted ? null : computeNextRetryAt(retryCount, failedAt),
       updatedAt: failedAt,
     })
-    await logAttempt(survey.id, `FAILED: ${error.message}`, failedAt)
+    await logAttempt(survey.id, `FAILED: ${message}`, failedAt)
     return { ok: false, error }
   }
 }
@@ -143,4 +145,13 @@ export function retryAllFailed(now = Date.now()) {
 // At startup: a SYNCING record means the app died mid-request, so queue it again.
 export function recoverStuckSyncing(now = Date.now()) {
   return db.surveys.where('status').equals(STATUS.SYNCING).modify({ status: STATUS.PENDING_SYNC, updatedAt: now })
+}
+
+// True when at least one survey still awaits automatic sync (PENDING_SYNC or retryable FAILED).
+export async function hasRetryableSurveys() {
+  const [pendingCount, failed] = await Promise.all([
+    db.surveys.where('status').equals(STATUS.PENDING_SYNC).count(),
+    db.surveys.where('status').equals(STATUS.FAILED).toArray(),
+  ])
+  return pendingCount > 0 || failed.some((s) => s.nextRetryAt != null)
 }

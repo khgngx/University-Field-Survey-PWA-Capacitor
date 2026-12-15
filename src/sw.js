@@ -1,7 +1,7 @@
 import { clientsClaim } from 'workbox-core'
 import { createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
-import { runSyncQueue } from './sync/queue'
+import { hasRetryableSurveys, runSyncQueue } from './sync/queue'
 
 self.skipWaiting()
 clientsClaim()
@@ -20,5 +20,12 @@ if (hasAppShell) registerRoute(new NavigationRoute(createHandlerBoundToURL('inde
 // Lock inside runSyncQueue keeps this from racing the main-thread sync; a rejection makes
 // the browser retry the sync event later.
 self.addEventListener('sync', (event) => {
-  if (event.tag === 'sync-surveys') event.waitUntil(runSyncQueue())
+  if (event.tag !== 'sync-surveys') return
+  event.waitUntil(
+    runSyncQueue().then(async () => {
+      if (await hasRetryableSurveys()) {
+        throw new Error('Retryable surveys still queued for background sync')
+      }
+    }),
+  )
 })
