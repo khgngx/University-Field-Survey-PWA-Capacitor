@@ -56,6 +56,7 @@ export default function QrGenerator() {
     canvas.width = width
     canvas.height = height + CAPTION_HEIGHT
     const ctx = canvas.getContext('2d')
+    if (!ctx) return
     ctx.fillStyle = '#fff'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     ctx.putImageData(new ImageData(data, width, height), 0, 0)
@@ -64,15 +65,20 @@ export default function QrGenerator() {
   }, [payload, location, t])
 
   async function download() {
+    if (!canvasRef.current) return
     setMessage(null)
+    let url = null
     try {
-      const url = URL.createObjectURL(await toBlob(canvasRef.current))
+      url = URL.createObjectURL(await toBlob(canvasRef.current))
       const link = document.createElement('a')
       link.href = url
       link.download = qrFileName(location)
       link.click()
-      setTimeout(() => URL.revokeObjectURL(url), 0)
+      // Delay revocation so Safari/Firefox/WebView finish reading the blob before cleanup.
+      const toRevoke = url
+      setTimeout(() => URL.revokeObjectURL(toRevoke), 10_000)
     } catch (err) {
+      if (url) URL.revokeObjectURL(url)
       setMessage(err)
     }
   }
@@ -80,6 +86,7 @@ export default function QrGenerator() {
   const canShareFiles = typeof navigator.share === 'function' && typeof navigator.canShare === 'function'
 
   async function share() {
+    if (!canvasRef.current) return
     setMessage(null)
     try {
       const file = new File([await toBlob(canvasRef.current)], qrFileName(location), { type: 'image/png' })

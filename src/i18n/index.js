@@ -22,7 +22,8 @@ export function translate(language, key, params = {}) {
   let template = MESSAGES[language]?.[key] ?? MESSAGES.vi[key]
   if (template === undefined) return key
   if (typeof template === 'object') {
-    template = template[pluralRules[language].select(Number(params.count))] ?? template.other
+    const rules = pluralRules[language] ?? pluralRules.vi
+    template = template[rules.select(Number(params.count))] ?? template.other
   }
   return template.replace(/\{(\w+)\}/g, (placeholder, name) =>
     name in params ? String(resolveParam(language, params[name])) : placeholder,
@@ -33,5 +34,5 @@ export function translate(language, key, params = {}) {
 // server errors) keeps its own message.
 export function errorText(language, error) {
   if (!error) return null
-  return typeof error.key === 'string' ? translate(language, error.key, error.params) : error.message
+  return typeof error.key === 'string' ? translate(language, error.key, error.params) : error.message ?? String(error)
 }

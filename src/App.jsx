@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react'
-import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
+import { HashRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import Icon from './components/Icon.jsx'
 import NetworkBanner from './components/NetworkBanner.jsx'
 import PreferencesBar from './components/PreferencesBar.jsx'
@@ -52,6 +52,7 @@ export default function App() {
                   <Route path="/queue" element={<QueuePage />} />
                   <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/qr" element={<QrGenerator />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Suspense>
             </main>

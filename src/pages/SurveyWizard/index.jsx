@@ -51,8 +51,10 @@ export default function SurveyWizard() {
       : describeError(error)
 
   async function handleNext() {
+    if (busy) return
     setMessage(null)
     if (stepIndex === 0) {
+      setBusy(true)
       // Offline duplicate check: the same room surveyed in the last 24 h offers a new version.
       try {
         const existing = await findRecentSurvey(draft, Date.now(), draft.id)
@@ -63,16 +65,18 @@ export default function SurveyWizard() {
       } catch (err) {
         setMessage(new AppError('wizard.duplicateCheckFailed', { message: err }))
         return
+      } finally {
+        setBusy(false)
       }
       update({ version: 1 })
     }
-    setStepIndex((i) => i + 1)
+    setStepIndex((i) => Math.min(i + 1, STEPS.length - 1))
   }
 
   function createNewVersion() {
     update({ version: duplicate.version + 1 })
     setDuplicate(null)
-    setStepIndex((i) => i + 1)
+    setStepIndex((i) => Math.min(i + 1, STEPS.length - 1))
   }
 
   async function handleSubmit() {
@@ -132,7 +136,7 @@ export default function SurveyWizard() {
         <footer className="flex justify-between gap-3 pt-2">
           <button
             type="button"
-            onClick={() => setStepIndex((i) => i - 1)}
+            onClick={() => setStepIndex((i) => Math.max(i - 1, 0))}
             disabled={stepIndex === 0 || busy}
             className="btn btn-secondary"
           >
@@ -151,7 +155,7 @@ export default function SurveyWizard() {
             <button
               type="button"
               onClick={handleNext}
-              disabled={!canProceed}
+              disabled={!canProceed || busy}
               className="btn btn-primary flex-1"
             >
               {t('wizard.next')}
