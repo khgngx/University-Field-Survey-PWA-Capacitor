@@ -11,21 +11,29 @@ export function useDraft() {
   const idRef = useRef(null)
   const pendingRef = useRef({})
   const timerRef = useRef(null)
+  const inflightRef = useRef(null)
 
   const flush = useCallback(async () => {
     clearTimeout(timerRef.current)
     timerRef.current = null
+    while (inflightRef.current) {
+      await inflightRef.current
+    }
     const id = idRef.current
     const patch = pendingRef.current
     if (!id || Object.keys(patch).length === 0) return
     pendingRef.current = {}
-    try {
-      await saveDraft(id, patch)
-    } catch (err) {
-      // Put the edits back so the next flush retries them; newer edits win.
-      pendingRef.current = { ...patch, ...pendingRef.current }
-      setError(err)
-    }
+    const write = saveDraft(id, patch)
+      .catch((err) => {
+        // Put the edits back so the next flush retries them; newer edits win.
+        if (idRef.current === id) pendingRef.current = { ...patch, ...pendingRef.current }
+        setError(err)
+      })
+      .finally(() => {
+        if (inflightRef.current === write) inflightRef.current = null
+      })
+    inflightRef.current = write
+    await write
   }, [])
 
   useEffect(() => {

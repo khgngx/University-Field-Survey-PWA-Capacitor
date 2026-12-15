@@ -8,13 +8,22 @@ export function useNetworkStatus() {
     let cancelled = false
     let unsubscribe = () => {}
 
-    getNetworkStatus().then((status) => {
+    getNetworkStatus()
+      .then((status) => {
+        if (!cancelled) setConnected(status.connected)
+      })
+      .catch((err) => {
+        console.warn('Could not read network status:', err?.message ?? err)
+        if (!cancelled && typeof navigator !== 'undefined') setConnected(navigator.onLine ?? true)
+      })
+    onNetworkChange((status) => {
       if (!cancelled) setConnected(status.connected)
     })
-    onNetworkChange((status) => setConnected(status.connected)).then((off) => {
-      if (cancelled) off()
-      else unsubscribe = off
-    })
+      .then((off) => {
+        if (cancelled) off()
+        else unsubscribe = off
+      })
+      .catch((err) => console.warn('Could not subscribe to network status:', err?.message ?? err))
 
     return () => {
       cancelled = true
