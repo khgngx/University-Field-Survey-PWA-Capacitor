@@ -7,10 +7,11 @@ cd "$(dirname "$0")/.."
 java_major() { "$1/bin/java" -version 2>&1 | sed -n '1s/.*version "\([0-9]*\).*/\1/p'; }
 
 find_jdk21() {
-  local candidate
+  local candidate brew_prefix
+  brew_prefix="$(brew --prefix openjdk@21 2>/dev/null || true)"
   for candidate in \
     "${JAVA_HOME:-}" \
-    "$(brew --prefix openjdk@21 2>/dev/null)/libexec/openjdk.jdk/Contents/Home" \
+    "${brew_prefix:+$brew_prefix/libexec/openjdk.jdk/Contents/Home}" \
     "$(/usr/libexec/java_home -v 21 2>/dev/null || true)"; do
     if [ -n "$candidate" ] && [ -x "$candidate/bin/java" ] && [ "$(java_major "$candidate")" = "21" ]; then
       echo "$candidate"
