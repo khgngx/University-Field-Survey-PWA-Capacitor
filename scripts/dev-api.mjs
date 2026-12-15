@@ -45,23 +45,32 @@ function decorate(res) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const { pathname } = new URL(req.url, 'http://localhost')
-  if (req.method === 'GET' && pathname === '/__dev/surveys') {
-    res.setHeader('Content-Type', 'application/json')
-    res.end(JSON.stringify({ count: rows.size, photos: photos.size, surveys: [...rows.values()] }, null, 2))
-    return
-  }
-  if (pathname !== '/api/surveys') {
-    res.statusCode = 404
-    res.end('Not found')
-    return
-  }
-  const before = rows.size
-  await handler(req, decorate(res))
-  if (req.method === 'POST') {
-    const verb = rows.size > before ? 'stored' : 'updated/rejected'
-    const detail = useSupabase ? 'Supabase' : `${verb}; total ${rows.size}`
-    console.log(`[dev-api] POST /api/surveys -> ${res.statusCode} (${detail})`)
+  try {
+    const { pathname } = new URL(req.url, 'http://localhost')
+    if (req.method === 'GET' && pathname === '/__dev/surveys') {
+      res.setHeader('Content-Type', 'application/json')
+      res.end(JSON.stringify({ count: rows.size, photos: photos.size, surveys: [...rows.values()] }, null, 2))
+      return
+    }
+    if (pathname !== '/api/surveys') {
+      res.statusCode = 404
+      res.end('Not found')
+      return
+    }
+    const before = rows.size
+    await handler(req, decorate(res))
+    if (req.method === 'POST') {
+      const verb = rows.size > before ? 'stored' : 'updated/rejected'
+      const detail = useSupabase ? 'Supabase' : `${verb}; total ${rows.size}`
+      console.log(`[dev-api] POST /api/surveys -> ${res.statusCode} (${detail})`)
+    }
+  } catch (err) {
+    console.error('[dev-api] unhandled request error:', err)
+    if (!res.headersSent) {
+      res.statusCode = 500
+      res.setHeader('Content-Type', 'application/json')
+      res.end(JSON.stringify({ error: 'Internal server error' }))
+    }
   }
 })
 

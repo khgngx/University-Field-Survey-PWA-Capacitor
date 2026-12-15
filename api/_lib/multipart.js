@@ -30,27 +30,51 @@ export function parseMultipart(req, { maxPhotoBytes = MAX_PHOTO_BYTES } = {}) {
     const fields = {}
     let photo = null
     let photoTooLarge = false
+    let settled = false
+
+    const fail = (err) => {
+      if (settled) return
+      settled = true
+      if (typeof req.unpipe === 'function') req.unpipe(parser)
+      reject(err)
+    }
+    const done = (result) => {
+      if (settled) return
+      settled = true
+      resolve(result)
+    }
 
     parser.on('field', (name, value, info) => {
-      if (info.valueTruncated) reject(new HttpError(413, `Field ${name} is too large`))
+      if (info.valueTruncated) fail(new HttpError(413, `Field ${name} is too large`))
       else fields[name] = value
     })
+    parser.on('fieldsLimit', () => fail(new HttpError(400, 'Too many form fields')))
     parser.on('file', (name, stream) => {
       if (name !== 'photo') {
         stream.resume()
         return
       }
       const chunks = []
-      stream.on('data', (chunk) => chunks.push(chunk))
-      stream.on('limit', () => { photoTooLarge = true })
-      stream.on('end', () => { photo = Buffer.concat(chunks) })
+      stream.on('data', (chunk) => {
+        if (!photoTooLarge) chunks.push(chunk)
+      })
+      stream.on('limit', () => {
+        photoTooLarge = true
+        chunks.length = 0
+      })
+      stream.on('end', () => {
+        if (!photoTooLarge) photo = Buffer.concat(chunks)
+      })
     })
-    parser.on('filesLimit', () => reject(new HttpError(400, 'Only one photo is allowed')))
-    parser.on('error', (err) => reject(new HttpError(400, `Malformed multipart body: ${err.message}`)))
+    parser.on('filesLimit', () => fail(new HttpError(400, 'Only one photo is allowed')))
+    parser.on('error', (err) => fail(new HttpError(400, `Malformed multipart body: ${err.message}`)))
     parser.on('close', () => {
-      if (photoTooLarge) reject(new HttpError(413, `Photo exceeds ${maxPhotoBytes} bytes`))
-      else resolve({ fields, photo })
+      if (photoTooLarge) fail(new HttpError(413, `Photo exceeds ${maxPhotoBytes} bytes`))
+      else done({ fields, photo })
     })
+
+    req.on('error', (err) => fail(new HttpError(400, `Request stream error: ${err.message}`)))
+    req.on('aborted', () => fail(new HttpError(400, 'Request aborted before upload completed')))
 
     req.pipe(parser)
   })

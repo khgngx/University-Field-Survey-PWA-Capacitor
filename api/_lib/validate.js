@@ -29,8 +29,8 @@ export function validatePayload(raw) {
 
   const gps = raw.gps
   if (gps != null) {
-    const valid = typeof gps === 'object' && inRange(gps.lat, -90, 90) && inRange(gps.lng, -180, 180)
-      && (gps.accuracy === undefined || inRange(gps.accuracy, 0, Number.MAX_VALUE))
+    const valid = typeof gps === 'object' && !Array.isArray(gps) && inRange(gps.lat, -90, 90) && inRange(gps.lng, -180, 180)
+      && (gps.accuracy == null || inRange(gps.accuracy, 0, Number.MAX_VALUE))
     if (!valid) errors.push('gps must be { lat, lng, accuracy? } within valid ranges')
   }
 

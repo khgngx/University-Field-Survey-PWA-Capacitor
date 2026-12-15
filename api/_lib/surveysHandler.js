@@ -18,7 +18,7 @@ function defaultGetSupabase() {
 }
 
 function applyCors(req, res) {
-  const origin = req.headers.origin
+  const origin = req.headers?.origin
   if (origin && ALLOWED_ORIGINS.has(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin)
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
@@ -26,6 +26,7 @@ function applyCors(req, res) {
     res.setHeader('Access-Control-Max-Age', '86400')
   }
   res.setHeader('Vary', 'Origin')
+  res.setHeader('X-Content-Type-Options', 'nosniff')
 }
 
 // POST /api/surveys — idempotent: the photo and the row are both upserted by survey id, so a
