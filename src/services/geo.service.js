@@ -7,7 +7,12 @@ const TIMEOUT_MS = 5_000
 // covers the browser permission prompt, which the native `timeout` option does not count.
 export async function getCurrentPosition({ timeout = TIMEOUT_MS } = {}) {
   const position = Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout })
-  const deadline = new Promise((resolve) => setTimeout(resolve, timeout + 1_000, null))
+  // Prevent an unhandled rejection if `deadline` wins the race and `position` rejects later.
+  position.catch(() => {})
+  let timerId
+  const deadline = new Promise((resolve) => {
+    timerId = setTimeout(resolve, timeout + 1_000, null)
+  })
   try {
     const fix = await Promise.race([position, deadline])
     if (!fix) {
@@ -16,7 +21,9 @@ export async function getCurrentPosition({ timeout = TIMEOUT_MS } = {}) {
     }
     return { lat: fix.coords.latitude, lng: fix.coords.longitude, accuracy: fix.coords.accuracy }
   } catch (err) {
-    console.warn('GPS unavailable, submitting without location:', err.message)
+    console.warn('GPS unavailable, submitting without location:', err?.message ?? err)
     return null
+  } finally {
+    clearTimeout(timerId)
   }
 }

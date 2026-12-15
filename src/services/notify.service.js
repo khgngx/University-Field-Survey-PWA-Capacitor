@@ -20,7 +20,7 @@ export async function notifySynced(count) {
   await LocalNotifications.schedule({
     notifications: [
       {
-        id: Date.now() % MAX_NOTIFICATION_ID,
+        id: (Date.now() % (MAX_NOTIFICATION_ID - 1)) + 1,
         title: 'VKU Field Survey',
         body: translate(preferences.get().language, 'notify.synced', { count }),
       },

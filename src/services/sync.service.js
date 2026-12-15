@@ -32,6 +32,7 @@ export function startSyncTriggers() {
   let stopNetworkListener = () => {}
 
   const trigger = () => {
+    if (stopped) return
     requestSync().catch((err) => console.error('Sync run failed:', err))
   }
 
@@ -41,10 +42,12 @@ export function startSyncTriggers() {
 
   window.addEventListener('online', trigger)
   const interval = setInterval(trigger, POLL_INTERVAL_MS)
-  onNetworkChange((status) => status.connected && trigger()).then((off) => {
-    if (stopped) off()
-    else stopNetworkListener = off
-  })
+  onNetworkChange((status) => status.connected && trigger())
+    .then((off) => {
+      if (stopped) off()
+      else stopNetworkListener = off
+    })
+    .catch((err) => console.warn('Could not subscribe to network changes:', err?.message ?? err))
 
   return () => {
     stopped = true
