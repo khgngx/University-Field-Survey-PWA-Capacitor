@@ -79,6 +79,23 @@
 * [![Supabase][Supabase-shield]][Supabase-url]
 * [![Vercel][Vercel-shield]][Vercel-url]
 
+### Project Structure
+
+```text
+University-Field-Survey-PWA-Capacitor/
+├── src/                          # React/Vite PWA source code
+├── api/                          # Serverless API endpoints
+├── supabase/                     # Supabase schema & config
+├── android/                      # Capacitor Android project
+├── public/                       # Static assets
+├── scripts/                      # Helper scripts
+├── docs/                         # Documentation
+├── capacitor.config.json         # Capacitor configuration
+├── vite.config.js                # Vite configuration
+├── vercel.json                   # Vercel deployment config
+└── .github/assets/               # README collaborator cards and icons
+```
+
 <p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## Getting Started
